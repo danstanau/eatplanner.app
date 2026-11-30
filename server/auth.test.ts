@@ -48,9 +48,12 @@ test("household login protects private pages and APIs, rotates sessions and sign
     assert.match(await response.text(), /<div id="root">/);
     assert.equal(response.headers.get("cache-control"), "no-store");
   }
-  for (const path of ["/login", "/login.js", "/theme.js", "/base.css", "/fonts/bricolage-grotesque.woff2", "/login.css", "/login-preview.svg", "/favicon.svg", "/apple-touch-icon.png", "/images/pasta.jpg"]) {
+  for (const path of ["/login", "/login.js", "/theme.js", "/base.css", "/fonts/bricolage-grotesque.woff2", "/login.css", "/login-preview.svg", "/favicon.svg", "/apple-touch-icon.png", "/manifest.webmanifest", "/images/pasta.jpg"]) {
     assert.equal((await fetch(base + path)).status, 200);
   }
+  const manifestResponse = await fetch(`${base}/manifest.webmanifest`);
+  assert.match(manifestResponse.headers.get("content-type") ?? "", /application\/manifest\+json/);
+  assert.equal((await manifestResponse.json()).start_url, "/");
   const loginPage = await fetch(`${base}/login`);
   const loginHtml = await loginPage.text();
   const loginCsp = loginPage.headers.get("content-security-policy") ?? "";
