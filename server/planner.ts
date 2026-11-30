@@ -64,16 +64,24 @@ export function eligible(recipe: Recipe, rules: Rules): boolean {
   return true;
 }
 
+const shelfStableIngredient = /\b(?:canned|tinned|frozen|dried|dry|pasta|penne|fettuccine|spaghetti|macaroni|rice|noodles?|tacos?|tortillas?|wraps?|flatbreads?|pitas?|bread|buns?|breadcrumbs?|panko|chips|crackers?|flour|quinoa|bulgur|couscous|stock|broth|sauce|paste|pesto|vinegar|oil|sugar|honey|syrup|spices?|seasoning|seeds?|nuts?|peanuts?)\b/i;
+
+function freshIngredientNames(recipe: Recipe): Set<string> {
+  return new Set(recipe.ingredients
+    .filter((ingredient) => !ingredient.pantry && !shelfStableIngredient.test(ingredient.name))
+    .map((ingredient) => ingredient.name.trim().toLowerCase().replace(/\s+/g, " ")));
+}
+
 function orderCandidates(
   candidates: Recipe[], selected: Recipe[], overlap: boolean,
   recentRecipeIds: ReadonlySet<string>, makeAgainRecipeIds: ReadonlySet<string>,
 ): Recipe[] {
-  const names = new Set(selected.flatMap((recipe) => recipe.ingredients.filter((i) => !i.pantry).map((i) => i.name)));
+  const names = new Set(selected.flatMap((recipe) => [...freshIngredientNames(recipe)]));
   return candidates.map((recipe) => ({
     recipe,
     recent: recentRecipeIds.has(recipe.id),
     makeAgain: makeAgainRecipeIds.has(recipe.id),
-    score: overlap ? recipe.ingredients.filter((i) => !i.pantry && names.has(i.name)).length : 0,
+    score: overlap ? [...freshIngredientNames(recipe)].filter((name) => names.has(name)).length : 0,
     tie: randomInt(1_000_000),
   })).sort((a, b) =>
     Number(a.recent) - Number(b.recent) || Number(b.makeAgain) - Number(a.makeAgain) || b.score - a.score || a.tie - b.tie,

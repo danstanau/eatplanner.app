@@ -1,0 +1,17 @@
+{
+  "name": "eatplanner.app",
+  "short_name": "Eat Planner",
+  "description": "A dinner planner for your household. Pick the nights, choose the dinners, shop once.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f5",
+  "theme_color": "#f4f6f5",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

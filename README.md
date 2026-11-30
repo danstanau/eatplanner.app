@@ -179,7 +179,9 @@ off the different-proteins rule.
 Ingredient overlap is a preference, not a guarantee or a globally optimal
 shopping-cost calculation. After selecting a first recipe, subsequent choices
 avoid recently planned recipes before favouring ingredients shared with earlier
-meals. Pantry staples don't influence the ingredient-overlap score. Equal scores
+meals. Pantry-marked ingredients and common shelf-stable or frozen items (such
+as pasta, rice and tortillas) don't influence the ingredient-overlap score, even
+when not marked as pantry. Equal scores
 are randomised. Mark recipes as favourites from the recipe collection and filter
 the collection by favourites or by recipes not planned recently. The collection
 also shows recent meal history.

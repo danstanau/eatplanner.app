@@ -48,14 +48,36 @@ test("swap options preserve rules and favour overlapping fresh ingredients, not 
     assert.notEqual(recipe.id, previous);
     assert.ok(!others.some((other) => other.id === recipe.id || other.protein === recipe.protein));
   }
-  const names = new Set(others.flatMap((recipe) => recipe.ingredients.filter((i) => !i.pantry).map((i) => i.name)));
-  const scores = options.map((recipe) => recipe.ingredients.filter((i) => !i.pantry && names.has(i.name)).length);
-  assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
   week.meals[0].cooked = true;
   swapMeal(week, 0, recipes, options[0].id);
   assert.equal(week.meals[0].recipe.id, options[0].id);
   assert.equal(week.meals[0].cooked, undefined);
   assert.throws(() => swapMeal(week, 0, recipes, "not-a-recipe"), /No alternative/);
+});
+
+test("planning and alternatives favour fresh overlap over misclassified staples", () => {
+  const ingredient = (name: string, pantry = false): Recipe["ingredients"][number] =>
+    ({ name, quantity: 1, unit: "piece", pantry });
+  const make = (id: string, names: Recipe["ingredients"]): Recipe =>
+    ({ ...recipes[0], id, ingredients: names });
+  const shared = make("shared", [
+    ingredient("tomato"), ingredient("pasta"), ingredient("taco shells"),
+    ingredient("jasmine rice"), ingredient("canned beans"), ingredient("frozen peas"),
+    ingredient("olive oil", true), ingredient("rocket", true),
+  ]);
+  const fresh = make("fresh", [ingredient("  Tomato  "), ingredient("tomato")]);
+  const staples = make("staples", [
+    ingredient("pasta"), ingredient("taco shells"), ingredient("jasmine rice"),
+    ingredient("canned beans"), ingredient("frozen peas"), ingredient("olive oil"), ingredient("rocket"),
+  ]);
+  const twoFresh = make("two-fresh", [ingredient("tomato"), ingredient("cucumber")]);
+  shared.ingredients.push(ingredient("cucumber"));
+  const input = { days: [0, 1], people: 2, rules: { ...rules, differentProteins: false } };
+  const week = planWeek("2026-11-16", input, [shared, staples, fresh, twoFresh], new Set(), new Set([shared.id]));
+  assert.equal(week.meals[0].recipe.id, shared.id);
+  assert.equal(week.meals[1].recipe.id, twoFresh.id);
+  const options = alternatives(week, 1, [shared, staples, fresh, twoFresh]);
+  assert.deepEqual(options.map((recipe) => recipe.id), ["fresh", "staples"]);
 });
 
 test("changing days exchanges occupied meals or moves to a free day without losing meals", () => {

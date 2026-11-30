@@ -15,7 +15,7 @@ export default defineConfig(({ command }) => ({
   server: {
     host: "127.0.0.1",
     proxy: Object.fromEntries(
-      ["/api", "/images", "/fonts", "/icons.svg", "/favicon.svg", "/apple-touch-icon.png", "/login-preview.svg"].map((path) => [
+      ["/api", "/images", "/fonts", "/icons.svg", "/favicon.svg", "/apple-touch-icon.png", "/manifest.webmanifest", "/login-preview.svg"].map((path) => [
         path,
         { target: backend, changeOrigin: false },
       ]),
